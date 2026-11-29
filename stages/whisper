@@ -1,0 +1,47 @@
+#!/bin/bash
+
+. "${BASH_SOURCE%/*}"/"../dict"
+. "${BASH_SOURCE%/*}"/"../utils/print_header"
+. "${BASH_SOURCE%/*}"/"../versions.conf"
+
+print_header "${dict["whisper"]}"
+
+sudo apt update
+sudo apt install -y git gcc g++ make cmake ninja-build curl ffmpeg
+
+repo="$HOME/.local/src/whisper.cpp"
+model="$repo/models/ggml-$WHISPER_MODEL_NAME.bin"
+
+mkdir -p "$(dirname "$repo")"
+
+if [[ -e "$repo" && ! -d "$repo/.git" ]]; then
+	echo "Error: $repo exists but is not a git repository" >&2
+	exit 1
+fi
+
+if [[ ! -d "$repo/.git" ]]; then
+	git clone --filter=blob:none https://github.com/ggml-org/whisper.cpp.git "$repo"
+fi
+
+# This directory is managed by the stage: discard local tracked changes.
+git -C "$repo" fetch --depth 1 origin "$WHISPER_CPP_COMMIT"
+git -C "$repo" checkout --detach --force "$WHISPER_CPP_COMMIT"
+
+jobs=$(nproc)
+if (( jobs > 8 )); then
+	jobs=8
+fi
+
+cmake -S "$repo" -B "$repo/build" -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build "$repo/build" -j"$jobs" --config Release
+
+if [[ ! -f "$model" ]] || ! printf '%s  %s\n' "$WHISPER_MODEL_SHA256" "$model" | sha256sum --check --status; then
+	rm -f "$model"
+	(
+		cd "$repo"
+		sh ./models/download-ggml-model.sh "$WHISPER_MODEL_NAME"
+	)
+fi
+
+printf '%s  %s\n' "$WHISPER_MODEL_SHA256" "$model" | sha256sum --check
+"$repo/build/bin/whisper-cli" --help >/dev/null 2>&1

@@ -7,7 +7,7 @@ Automated installation of essential system packages from scratch (Debian 13 and 
 ## Usage
 
 ```sh
-./install                  # every stage: llvm apt deb docker nodejs nvim the_end
+./install                  # every stage: llvm apt deb docker nodejs nvim whisper the_end
 ./install nodejs nvim      # only these stages
 ./install --skip docker    # all but these
 ```
