@@ -32,6 +32,9 @@ export -A dict=(
 	# Anki
 	["anki"]="Anki > ~/Downloads"
 
+	# Whisper
+	["whisper"]="Install Whisper.cpp && Russian Speech Model"
+
 	# The End
 	["the_end"]="Installation Completed"
 )
