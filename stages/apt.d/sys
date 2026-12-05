@@ -6,6 +6,7 @@ export SYS_PACKAGES=(
 
 	systemd-timesyncd
 
+	alsa-utils
 	pulseaudio
 	pavucontrol
 
