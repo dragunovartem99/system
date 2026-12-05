@@ -1,0 +1,20 @@
+#!/bin/bash
+
+. "${BASH_SOURCE%/*}"/"../dict"
+. "${BASH_SOURCE%/*}"/"../utils/print_header"
+
+print_header "${dict["spotify"]}"
+
+sudo apt update
+sudo apt install -y ca-certificates curl gnupg
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.spotify.com/debian/pubkey_C85668DF69375001.gpg |
+	sudo gpg --dearmor --yes -o /etc/apt/keyrings/spotify.gpg
+sudo chmod a+r /etc/apt/keyrings/spotify.gpg
+
+sudo tee /etc/apt/sources.list.d/spotify.list >/dev/null <<'EOF'
+deb [signed-by=/etc/apt/keyrings/spotify.gpg] https://repository.spotify.com stable non-free
+EOF
+
+sudo apt update
+sudo apt install -y spotify-client

@@ -18,11 +18,13 @@ export SYS_PACKAGES=(
 
 	brightnessctl
 	xinput
+	openconnect
 
 	arandr
 	feh
 
 	ibus
+	neowofetch
 
 	# GTK
 	lxappearance

@@ -11,6 +11,7 @@ declare -A versions=(
 	["quickemu"]="$(gh_latest_version quickemu-project/quickemu)"
 	["obsidian"]="$(gh_latest_version obsidianmd/obsidian-releases)"
 	["happ"]="$(gh_latest_version Happ-proxy/happ-desktop)"
+	["en-croissant"]="$(gh_latest_version franciscoBSalgueiro/en-croissant)"
 )
 
 declare -A candidates=(
@@ -21,6 +22,7 @@ declare -A candidates=(
 	["quickemu"]="$GH/quickemu-project/quickemu/releases/download/${versions[quickemu]}/quickemu_${versions[quickemu]}-1_all.deb"
 	["obsidian"]="$GH/obsidianmd/obsidian-releases/releases/download/v${versions[obsidian]}/obsidian_${versions[obsidian]}_amd64.deb"
 	["happ"]="$GH/Happ-proxy/happ-desktop/releases/download/${versions[happ]}/Happ.linux.x64.deb"
+	["en-croissant"]="$GH/franciscoBSalgueiro/en-croissant/releases/download/v${versions[en-croissant]}/en-croissant_${versions[en-croissant]}_amd64.deb"
 )
 
 for key in "${!candidates[@]}"; do

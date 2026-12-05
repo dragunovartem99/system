@@ -1,0 +1,42 @@
+#!/bin/bash
+
+. "${BASH_SOURCE%/*}"/"../dict"
+. "${BASH_SOURCE%/*}"/"../utils/print_header"
+
+print_header "${dict["themes"]}"
+
+declare -A repositories=(
+	["Graphite-gtk-theme"]="https://github.com/vinceliuice/Graphite-gtk-theme"
+	["Tela-icon-theme"]="https://github.com/vinceliuice/Tela-icon-theme"
+	["Graphite-cursors"]="https://github.com/vinceliuice/Graphite-cursors"
+)
+
+mkdir -p "$HOME/Documents"
+
+for name in "${!repositories[@]}"; do
+	target="$HOME/Documents/$name"
+
+	if [[ -e "$target" && ! -d "$target/.git" ]]; then
+		echo "Error: $target exists but is not a git repository" >&2
+		exit 1
+	fi
+
+	if [[ ! -d "$target/.git" ]]; then
+		git clone "${repositories[$name]}" "$target"
+	fi
+done
+
+(
+	cd "$HOME/Documents/Graphite-gtk-theme"
+	./install.sh --theme default --color dark
+)
+
+(
+	cd "$HOME/Documents/Tela-icon-theme"
+	./install.sh black
+)
+
+(
+	cd "$HOME/Documents/Graphite-cursors"
+	./install.sh
+)

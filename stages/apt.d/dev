@@ -3,6 +3,8 @@
 export DEV_PACKAGES=(
 	autojump
 	tree
+	7zip
+	rsync
 	sqlite3
 	tmux
 	fzf
@@ -13,6 +15,7 @@ export DEV_PACKAGES=(
 	# infra
 	age
 	yq
+	kubectl
 
 	# nvim
 	xclip
