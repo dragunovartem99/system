@@ -14,6 +14,12 @@ Automated installation of essential system packages from scratch (Debian 13 and 
 
 Needs `sudo`. Each stage is a script in [`stages/`](stages)
 
+### Optional speaker workaround (HONOR NMH-WCX9)
+
+Run `./install honor-hda` to disable HDA power saving when the built-in speakers intermittently go silent. The stage skips other models and is not run by the default install. It writes `/etc/modprobe.d/99-local-hda-power-save.conf` and rebuilds the initramfs; the setting takes effect on the next boot.
+
+To undo, remove that file with `sudo`, run `sudo update-initramfs -u`, and reboot.
+
 ## Recording
 
 With [asciinema](https://asciinema.org) and [agg](https://github.com/asciinema/agg), in Tomorrow Night colors:
