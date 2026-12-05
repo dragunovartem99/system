@@ -15,10 +15,24 @@ export -A dict=(
 	["obsidian"]="Install Obsidian"
 	["typora"]="Install Typora.io"
 	["happ"]="Install Happ"
+	["en-croissant"]="Install En Croissant"
+
+	# Themes
+	["themes"]="Install Graphite && Tela Themes"
+
+	# Third-party APT
+	["charles"]="Install Charles Proxy"
+	["spotify"]="Install Spotify"
+
+	# Android Studio
+	["android"]="Install Android Studio"
 
 	# Node.js
 	["nvm"]="Fetch && Install NVM"
 	["npm"]="Fetch && Install NPM"
+
+	# Pi
+	["pi"]="Install Pi Coding Agent"
 
 	# nvim
 	["nvim"]="Install Neovim"
