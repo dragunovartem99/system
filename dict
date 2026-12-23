@@ -23,6 +23,9 @@ export -A dict=(
 	["charles"]="Install Charles Proxy"
 	["spotify"]="Install Spotify"
 
+	# Scid
+	["scid"]="Install Scid 5"
+
 	# Android Studio
 	["android"]="Install Android Studio"
 

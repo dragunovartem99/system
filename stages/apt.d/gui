@@ -13,6 +13,4 @@ export GUI_PACKAGES=(
 	thunar
 	atril
 	fontforge
-
-	scid
 )
