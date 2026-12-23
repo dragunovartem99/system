@@ -1,0 +1,60 @@
+#!/bin/bash
+
+. "${BASH_SOURCE%/*}"/"../dict"
+. "${BASH_SOURCE%/*}"/"../versions.conf"
+. "${BASH_SOURCE%/*}"/"../utils/print_header"
+
+install_scid() {
+	if [[ -x /opt/scid/scid/scid && "$(cat /opt/scid/VERSION 2>/dev/null)" == "$SCID_VERSION" ]]; then
+		echo "Scid $SCID_VERSION is already installed, skipping"
+		return
+	fi
+
+	print_header "${dict["scid"]}"
+
+	local temp_dir archive version_dir
+	temp_dir=$(mktemp -d)
+	archive="$temp_dir/scid.tar.gz"
+	version_dir="${SCID_VERSION%.*}"
+
+	wget -q --show-progress -O "$archive" \
+		"https://sourceforge.net/projects/scid/files/Scid/Scid%20${version_dir}/scid-v${SCID_VERSION}_linux_x64.tar.gz/download"
+	printf '%s  %s\n' "$SCID_SHA256" "$archive" | sha256sum --check
+
+	sudo rm -rf /opt/scid
+	sudo mkdir -p /opt/scid
+	sudo tar -C /opt/scid --strip-components=1 -xzf "$archive"
+	echo "$SCID_VERSION" | sudo tee /opt/scid/VERSION >/dev/null
+
+	sudo wget -q -O /opt/scid/scid.svg \
+		"https://raw.githubusercontent.com/benini/scid/v${SCID_VERSION}/flatpak/io.github.benini.scid.svg"
+
+	# Wrapper instead of a symlink: Scid locates init.tcl relative to the real executable path
+	sudo tee /usr/local/bin/scid >/dev/null <<'EOF'
+#!/bin/sh
+exec /opt/scid/scid/scid "$@"
+EOF
+	sudo chmod +x /usr/local/bin/scid
+
+	sudo tee /usr/share/applications/scid.desktop >/dev/null <<'EOF'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Scid
+Comment=Free chess database application
+Keywords=Chess;PGN;
+TryExec=scid
+Exec=/usr/local/bin/scid %f
+Icon=/opt/scid/scid.svg
+Terminal=false
+Hidden=false
+MimeType=application/x-chess-pgn;application/x-chess-scid3;application/x-chess-scid4;application/x-chess-scid5;
+StartupWMClass=scid
+StartupNotify=true
+Categories=Game;BoardGame;StrategyGame;
+EOF
+
+	rm -rf "$temp_dir"
+}
+
+install_scid
