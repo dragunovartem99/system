@@ -15,7 +15,6 @@ export -A dict=(
 	["obsidian"]="Install Obsidian"
 	["typora"]="Install Typora.io"
 	["happ"]="Install Happ"
-	["en-croissant"]="Install En Croissant"
 
 	# Themes
 	["themes"]="Install Graphite && Tela Themes"
