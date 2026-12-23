@@ -5,31 +5,46 @@
 . "${BASH_SOURCE%/*}"/"../utils/print_header"
 
 install_scid() {
-	if [[ -x /opt/scid/scid/scid && "$(cat /opt/scid/VERSION 2>/dev/null)" == "$SCID_VERSION" ]]; then
+	# The prebuilt SourceForge binary bundles Tcl/Tk without Xft (bitmap fonts only).
+	# Build against system Tcl/Tk (with Xft/fontconfig) instead; ldd checks libtcl is linked.
+	if [[ -x /opt/scid/scid/scid && "$(cat /opt/scid/VERSION 2>/dev/null)" == "$SCID_VERSION" ]] \
+		&& ldd /opt/scid/scid/scid 2>/dev/null | grep -q libtcl; then
 		echo "Scid $SCID_VERSION is already installed, skipping"
 		return
 	fi
 
 	print_header "${dict["scid"]}"
 
-	local temp_dir archive version_dir
-	temp_dir=$(mktemp -d)
-	archive="$temp_dir/scid.tar.gz"
-	version_dir="${SCID_VERSION%.*}"
+	sudo apt install -y build-essential cmake tcl8.6-dev tk8.6-dev
 
-	wget -q --show-progress -O "$archive" \
-		"https://sourceforge.net/projects/scid/files/Scid/Scid%20${version_dir}/scid-v${SCID_VERSION}_linux_x64.tar.gz/download"
-	printf '%s  %s\n' "$SCID_SHA256" "$archive" | sha256sum --check
+	local temp_dir src_dir build_dir
+	temp_dir=$(mktemp -d)
+	src_dir="$temp_dir/src"
+	build_dir="$temp_dir/build"
+
+	wget -q --show-progress -O "$temp_dir/scid-src.tar.gz" \
+		"https://github.com/benini/scid/archive/refs/tags/v${SCID_VERSION}.tar.gz"
+	printf '%s  %s\n' "$SCID_SHA256" "$temp_dir/scid-src.tar.gz" | sha256sum --check
+
+	mkdir -p "$src_dir"
+	tar -C "$src_dir" --strip-components=1 -xzf "$temp_dir/scid-src.tar.gz"
+
+	cmake -S "$src_dir" -B "$build_dir" -DCMAKE_BUILD_TYPE=Release
+	cmake --build "$build_dir" -j"$(nproc)"
+	DESTDIR="$temp_dir/stage" cmake --install "$build_dir" --prefix /opt/scid --strip
+
+	# Scid expects <exe_dir>/../engines and data files next to the executable
+	local staged="$temp_dir/stage/opt/scid"
+	mv "$staged/bin" "$staged/engines"
+	echo "$SCID_VERSION" > "$staged/VERSION"
 
 	sudo rm -rf /opt/scid
-	sudo mkdir -p /opt/scid
-	sudo tar -C /opt/scid --strip-components=1 -xzf "$archive"
-	echo "$SCID_VERSION" | sudo tee /opt/scid/VERSION >/dev/null
+	sudo mv "$staged" /opt/scid
 
 	sudo wget -q -O /opt/scid/scid.svg \
 		"https://raw.githubusercontent.com/benini/scid/v${SCID_VERSION}/flatpak/io.github.benini.scid.svg"
 
-	# Wrapper instead of a symlink: Scid locates init.tcl relative to the real executable path
+	# Wrapper instead of a symlink, matching the prebuilt layout
 	sudo tee /usr/local/bin/scid >/dev/null <<'EOF'
 #!/bin/sh
 exec /opt/scid/scid/scid "$@"
